@@ -34,7 +34,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Ringkasan Mahasiswa'), findsOneWidget);
+    expect(find.text('Ringkasan Keuangan'), findsOneWidget);
 
     await tester.tap(find.text('Tugas'));
     await tester.pumpAndSettle();
