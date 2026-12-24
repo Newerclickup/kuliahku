@@ -59,27 +59,54 @@ class AppSettings extends Table {
 
 /// Tabel tugas (`tugas`).
 /// Relasi `matkulId` -> `matkul.id` dengan `ON DELETE SET NULL`.
-/// `prioritas`: 1=Rendah, 2=Sedang, 3=Tinggi.
+/// `semester`: 1..14.
+/// `jenis`: 'tugas' | 'praktikum' | 'proyek' | 'ujian'.
+/// `prioritas`: 'rendah' | 'sedang' | 'tinggi'.
+/// `status`: 'belum_mulai' | 'dikerjakan' | 'selesai'.
+/// `pengingatMenit`: null (Mati), 60 (1 jam), 180 (3 jam), 1440 (H-1), 4320 (H-3).
 @DataClassName('TugasData')
 class Tugas extends Table {
   @override
   String get tableName => 'tugas';
 
   IntColumn get id => integer().autoIncrement()();
-  TextColumn get judul => text()();
-  TextColumn get deskripsi => text().nullable()();
+  IntColumn get semester => integer().withDefault(const Constant(1))();
   IntColumn get matkulId => integer()
       .nullable()
       .references(Matkul, #id, onDelete: KeyAction.setNull)();
+  TextColumn get judul => text()();
+  TextColumn get deskripsi => text().withDefault(const Constant(''))();
+  TextColumn get jenis => text().withDefault(const Constant('tugas'))();
+  TextColumn get prioritas => text().withDefault(const Constant('sedang'))();
+  TextColumn get status => text().withDefault(const Constant('belum_mulai'))();
   DateTimeColumn get deadline => dateTime()();
-  IntColumn get prioritas => integer()();
-  BoolColumn get selesai => boolean().withDefault(const Constant(false))();
   IntColumn get pengingatMenit => integer().nullable()();
+  DateTimeColumn get createdAt =>
+      dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get completedAt => dateTime().nullable()();
 
   @override
   List<String> get customConstraints => const [
-        'CHECK (prioritas BETWEEN 1 AND 3)',
+        'CHECK (semester BETWEEN 1 AND 14)',
+        "CHECK (jenis IN ('tugas', 'praktikum', 'proyek', 'ujian'))",
+        "CHECK (prioritas IN ('rendah', 'sedang', 'tinggi'))",
+        "CHECK (status IN ('belum_mulai', 'dikerjakan', 'selesai'))",
       ];
+}
+
+/// Tabel sub-tugas checklist (`sub_tugas`).
+/// Relasi `tugasId` -> `tugas.id` dengan `ON DELETE CASCADE`.
+@DataClassName('SubTugasData')
+class SubTugas extends Table {
+  @override
+  String get tableName => 'sub_tugas';
+
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get tugasId => integer()
+      .references(Tugas, #id, onDelete: KeyAction.cascade)();
+  TextColumn get judul => text()();
+  BoolColumn get isSelesai => boolean().withDefault(const Constant(false))();
+  IntColumn get urutan => integer().withDefault(const Constant(0))();
 }
 
 /// Tabel transaksi keuangan (`transaksi`).

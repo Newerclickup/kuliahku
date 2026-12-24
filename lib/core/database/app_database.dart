@@ -5,13 +5,13 @@ import 'package:kuliahku/core/database/tables.dart';
 part 'app_database.g.dart';
 
 /// Database lokal SQLite berbasis Drift untuk aplikasi KuliahKu.
-@DriftDatabase(tables: [Matkul, Tugas, Transaksi, Budget, AppSettings])
+@DriftDatabase(tables: [Matkul, Tugas, SubTugas, Transaksi, Budget, AppSettings])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
       : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -34,6 +34,38 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(matkul, matkul.sakit);
             await m.addColumn(matkul, matkul.alpa);
             await m.createTable(appSettings);
+          }
+          if (from < 4) {
+            await m.alterTable(
+              TableMigration(
+                tugas,
+                columnTransformer: {
+                  tugas.semester: const CustomExpression<int>(
+                    'COALESCE((SELECT m.semester FROM matkul m WHERE m.id = matkul_id), 1)',
+                  ),
+                  tugas.deskripsi: const CustomExpression<String>(
+                    "COALESCE(deskripsi, '')",
+                  ),
+                  tugas.prioritas: const CustomExpression<String>(
+                    'CASE prioritas '
+                    "WHEN 1 THEN 'rendah' "
+                    "WHEN 3 THEN 'tinggi' "
+                    "ELSE 'sedang' END",
+                  ),
+                  tugas.status: const CustomExpression<String>(
+                    "CASE WHEN selesai = 1 THEN 'selesai' ELSE 'belum_mulai' END",
+                  ),
+                },
+                newColumns: [
+                  tugas.semester,
+                  tugas.jenis,
+                  tugas.status,
+                  tugas.createdAt,
+                  tugas.completedAt,
+                ],
+              ),
+            );
+            await m.createTable(subTugas);
           }
         },
         beforeOpen: (OpeningDetails details) async {
@@ -65,8 +97,8 @@ class AppDatabase extends _$AppDatabase {
   Stream<List<TugasData>> watchAllTugas() {
     return (select(tugas)
           ..orderBy([
-            (t) => OrderingTerm.asc(t.selesai),
             (t) => OrderingTerm.asc(t.deadline),
+            (t) => OrderingTerm.asc(t.id),
           ]))
         .watch();
   }

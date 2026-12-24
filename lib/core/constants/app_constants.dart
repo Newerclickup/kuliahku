@@ -39,6 +39,10 @@ abstract final class AppConstants {
   /// Opsi pengingat sebelum kelas dalam menit (`null` = Mati).
   static const List<int?> opsiPengingatJadwal = [null, 15, 30, 60];
 
+  /// Opsi pengingat sebelum deadline tugas dalam menit (`null` = Mati).
+  /// `60` = 1 jam, `180` = 3 jam, `1440` = H-1, `4320` = H-3.
+  static const List<int?> opsiPengingatTugas = [null, 60, 180, 1440, 4320];
+
   /// Prioritas tugas.
   static const int prioritasRendah = 1;
   static const int prioritasSedang = 2;

@@ -46,7 +46,7 @@ void main() {
 
     await tester.tap(find.text('Keuangan'));
     await tester.pumpAndSettle();
-    expect(find.text('Keuangan Mahasiswa'), findsOneWidget);
+    expect(find.text('Belum ada transaksi bulan ini'), findsOneWidget);
 
     await tester.tap(find.text('Profil'));
     await tester.pumpAndSettle();

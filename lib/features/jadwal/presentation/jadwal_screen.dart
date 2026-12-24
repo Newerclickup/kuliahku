@@ -597,6 +597,7 @@ class _JadwalScreenState extends ConsumerState<JadwalScreen> {
       floatingActionButton: _isSearching
           ? null
           : FloatingActionButton(
+              heroTag: 'fab_jadwal',
               tooltip: 'Tambah Mata Kuliah',
               onPressed: () => _openFormSheet(defaultHari: selectedHari),
               child: const Icon(Icons.add),
