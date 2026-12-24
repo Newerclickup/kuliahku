@@ -15,6 +15,11 @@ abstract class NotificationService {
   static const String jadwalChannelDescription =
       'Pengingat rutin mingguan sebelum mata kuliah dimulai';
 
+  static const String tugasChannelId = 'tugas_deadline_channel';
+  static const String tugasChannelName = 'Pengingat Deadline Tugas';
+  static const String tugasChannelDescription =
+      'Pengingat satu kali sebelum batas waktu pengumpulan tugas kuliah';
+
   static int jadwalNotificationId(int matkulId) => jadwalIdOffset + matkulId;
 
   static int tugasNotificationId(int tugasId) => tugasIdOffset + tugasId;
@@ -31,6 +36,15 @@ abstract class NotificationService {
   });
 
   Future<void> cancelJadwalReminder(int matkulId);
+
+  Future<void> scheduleTugasReminder({
+    required int tugasId,
+    required String title,
+    required String body,
+    required DateTime scheduledDate,
+  });
+
+  Future<void> cancelTugasReminder(int tugasId);
 
   /// Menampilkan notifikasi tes instan (fail-safe: kembalikan `false` jika izin ditolak/gagal).
   Future<bool> showTestNotification();
@@ -67,6 +81,17 @@ class LocalNotificationService implements NotificationService {
         NotificationService.jadwalChannelId,
         NotificationService.jadwalChannelName,
         description: NotificationService.jadwalChannelDescription,
+        importance: Importance.max,
+        playSound: true,
+        enableVibration: true,
+        vibrationPattern: _jadwalVibrationPattern,
+      ),
+    );
+    await androidPlugin?.createNotificationChannel(
+      AndroidNotificationChannel(
+        NotificationService.tugasChannelId,
+        NotificationService.tugasChannelName,
+        description: NotificationService.tugasChannelDescription,
         importance: Importance.max,
         playSound: true,
         enableVibration: true,
@@ -141,6 +166,53 @@ class LocalNotificationService implements NotificationService {
     await initialize();
     await _plugin.cancel(
       id: NotificationService.jadwalNotificationId(matkulId),
+    );
+  }
+
+  @override
+  Future<void> scheduleTugasReminder({
+    required int tugasId,
+    required String title,
+    required String body,
+    required DateTime scheduledDate,
+  }) async {
+    await initialize();
+
+    final tzScheduledDate = tz.TZDateTime(
+      tz.local,
+      scheduledDate.year,
+      scheduledDate.month,
+      scheduledDate.day,
+      scheduledDate.hour,
+      scheduledDate.minute,
+    );
+
+    final androidDetails = AndroidNotificationDetails(
+      NotificationService.tugasChannelId,
+      NotificationService.tugasChannelName,
+      channelDescription: NotificationService.tugasChannelDescription,
+      importance: Importance.max,
+      priority: Priority.high,
+      playSound: true,
+      enableVibration: true,
+      vibrationPattern: _jadwalVibrationPattern,
+    );
+
+    await _plugin.zonedSchedule(
+      id: NotificationService.tugasNotificationId(tugasId),
+      title: title,
+      body: body,
+      scheduledDate: tzScheduledDate,
+      notificationDetails: NotificationDetails(android: androidDetails),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+    );
+  }
+
+  @override
+  Future<void> cancelTugasReminder(int tugasId) async {
+    await initialize();
+    await _plugin.cancel(
+      id: NotificationService.tugasNotificationId(tugasId),
     );
   }
 

@@ -32,6 +32,17 @@ class _FakeTestNotificationService implements NotificationService {
   Future<void> cancelJadwalReminder(int matkulId) async {}
 
   @override
+  Future<void> scheduleTugasReminder({
+    required int tugasId,
+    required String title,
+    required String body,
+    required DateTime scheduledDate,
+  }) async {}
+
+  @override
+  Future<void> cancelTugasReminder(int tugasId) async {}
+
+  @override
   Future<bool> showTestNotification() async {
     testCallCount++;
     return shouldSucceed;

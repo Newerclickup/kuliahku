@@ -950,6 +950,32 @@ class $TugasTable extends Tugas with TableInfo<$TugasTable, TugasData> {
       'PRIMARY KEY AUTOINCREMENT',
     ),
   );
+  static const VerificationMeta _semesterMeta = const VerificationMeta(
+    'semester',
+  );
+  @override
+  late final GeneratedColumn<int> semester = GeneratedColumn<int>(
+    'semester',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _matkulIdMeta = const VerificationMeta(
+    'matkulId',
+  );
+  @override
+  late final GeneratedColumn<int> matkulId = GeneratedColumn<int>(
+    'matkul_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES matkul (id) ON DELETE SET NULL',
+    ),
+  );
   static const VerificationMeta _judulMeta = const VerificationMeta('judul');
   @override
   late final GeneratedColumn<String> judul = GeneratedColumn<String>(
@@ -966,23 +992,42 @@ class $TugasTable extends Tugas with TableInfo<$TugasTable, TugasData> {
   late final GeneratedColumn<String> deskripsi = GeneratedColumn<String>(
     'deskripsi',
     aliasedName,
-    true,
+    false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    defaultValue: const Constant(''),
   );
-  static const VerificationMeta _matkulIdMeta = const VerificationMeta(
-    'matkulId',
+  static const VerificationMeta _jenisMeta = const VerificationMeta('jenis');
+  @override
+  late final GeneratedColumn<String> jenis = GeneratedColumn<String>(
+    'jenis',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('tugas'),
+  );
+  static const VerificationMeta _prioritasMeta = const VerificationMeta(
+    'prioritas',
   );
   @override
-  late final GeneratedColumn<int> matkulId = GeneratedColumn<int>(
-    'matkul_id',
+  late final GeneratedColumn<String> prioritas = GeneratedColumn<String>(
+    'prioritas',
     aliasedName,
-    true,
-    type: DriftSqlType.int,
+    false,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES matkul (id) ON DELETE SET NULL',
-    ),
+    defaultValue: const Constant('sedang'),
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('belum_mulai'),
   );
   static const VerificationMeta _deadlineMeta = const VerificationMeta(
     'deadline',
@@ -995,32 +1040,6 @@ class $TugasTable extends Tugas with TableInfo<$TugasTable, TugasData> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _prioritasMeta = const VerificationMeta(
-    'prioritas',
-  );
-  @override
-  late final GeneratedColumn<int> prioritas = GeneratedColumn<int>(
-    'prioritas',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _selesaiMeta = const VerificationMeta(
-    'selesai',
-  );
-  @override
-  late final GeneratedColumn<bool> selesai = GeneratedColumn<bool>(
-    'selesai',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("selesai" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
-  );
   static const VerificationMeta _pengingatMenitMeta = const VerificationMeta(
     'pengingatMenit',
   );
@@ -1032,16 +1051,43 @@ class $TugasTable extends Tugas with TableInfo<$TugasTable, TugasData> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _completedAtMeta = const VerificationMeta(
+    'completedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> completedAt = GeneratedColumn<DateTime>(
+    'completed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    semester,
+    matkulId,
     judul,
     deskripsi,
-    matkulId,
-    deadline,
+    jenis,
     prioritas,
-    selesai,
+    status,
+    deadline,
     pengingatMenit,
+    createdAt,
+    completedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1058,6 +1104,18 @@ class $TugasTable extends Tugas with TableInfo<$TugasTable, TugasData> {
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
+    if (data.containsKey('semester')) {
+      context.handle(
+        _semesterMeta,
+        semester.isAcceptableOrUnknown(data['semester']!, _semesterMeta),
+      );
+    }
+    if (data.containsKey('matkul_id')) {
+      context.handle(
+        _matkulIdMeta,
+        matkulId.isAcceptableOrUnknown(data['matkul_id']!, _matkulIdMeta),
+      );
+    }
     if (data.containsKey('judul')) {
       context.handle(
         _judulMeta,
@@ -1072,10 +1130,22 @@ class $TugasTable extends Tugas with TableInfo<$TugasTable, TugasData> {
         deskripsi.isAcceptableOrUnknown(data['deskripsi']!, _deskripsiMeta),
       );
     }
-    if (data.containsKey('matkul_id')) {
+    if (data.containsKey('jenis')) {
       context.handle(
-        _matkulIdMeta,
-        matkulId.isAcceptableOrUnknown(data['matkul_id']!, _matkulIdMeta),
+        _jenisMeta,
+        jenis.isAcceptableOrUnknown(data['jenis']!, _jenisMeta),
+      );
+    }
+    if (data.containsKey('prioritas')) {
+      context.handle(
+        _prioritasMeta,
+        prioritas.isAcceptableOrUnknown(data['prioritas']!, _prioritasMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
       );
     }
     if (data.containsKey('deadline')) {
@@ -1086,26 +1156,27 @@ class $TugasTable extends Tugas with TableInfo<$TugasTable, TugasData> {
     } else if (isInserting) {
       context.missing(_deadlineMeta);
     }
-    if (data.containsKey('prioritas')) {
-      context.handle(
-        _prioritasMeta,
-        prioritas.isAcceptableOrUnknown(data['prioritas']!, _prioritasMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_prioritasMeta);
-    }
-    if (data.containsKey('selesai')) {
-      context.handle(
-        _selesaiMeta,
-        selesai.isAcceptableOrUnknown(data['selesai']!, _selesaiMeta),
-      );
-    }
     if (data.containsKey('pengingat_menit')) {
       context.handle(
         _pengingatMenitMeta,
         pengingatMenit.isAcceptableOrUnknown(
           data['pengingat_menit']!,
           _pengingatMenitMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('completed_at')) {
+      context.handle(
+        _completedAtMeta,
+        completedAt.isAcceptableOrUnknown(
+          data['completed_at']!,
+          _completedAtMeta,
         ),
       );
     }
@@ -1122,6 +1193,14 @@ class $TugasTable extends Tugas with TableInfo<$TugasTable, TugasData> {
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
+      semester: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}semester'],
+      )!,
+      matkulId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}matkul_id'],
+      ),
       judul: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}judul'],
@@ -1129,26 +1208,34 @@ class $TugasTable extends Tugas with TableInfo<$TugasTable, TugasData> {
       deskripsi: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}deskripsi'],
-      ),
-      matkulId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}matkul_id'],
-      ),
+      )!,
+      jenis: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}jenis'],
+      )!,
+      prioritas: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}prioritas'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
       deadline: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}deadline'],
       )!,
-      prioritas: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}prioritas'],
-      )!,
-      selesai: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}selesai'],
-      )!,
       pengingatMenit: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}pengingat_menit'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      completedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}completed_at'],
       ),
     );
   }
@@ -1161,39 +1248,51 @@ class $TugasTable extends Tugas with TableInfo<$TugasTable, TugasData> {
 
 class TugasData extends DataClass implements Insertable<TugasData> {
   final int id;
-  final String judul;
-  final String? deskripsi;
+  final int semester;
   final int? matkulId;
+  final String judul;
+  final String deskripsi;
+  final String jenis;
+  final String prioritas;
+  final String status;
   final DateTime deadline;
-  final int prioritas;
-  final bool selesai;
   final int? pengingatMenit;
+  final DateTime createdAt;
+  final DateTime? completedAt;
   const TugasData({
     required this.id,
-    required this.judul,
-    this.deskripsi,
+    required this.semester,
     this.matkulId,
-    required this.deadline,
+    required this.judul,
+    required this.deskripsi,
+    required this.jenis,
     required this.prioritas,
-    required this.selesai,
+    required this.status,
+    required this.deadline,
     this.pengingatMenit,
+    required this.createdAt,
+    this.completedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    map['judul'] = Variable<String>(judul);
-    if (!nullToAbsent || deskripsi != null) {
-      map['deskripsi'] = Variable<String>(deskripsi);
-    }
+    map['semester'] = Variable<int>(semester);
     if (!nullToAbsent || matkulId != null) {
       map['matkul_id'] = Variable<int>(matkulId);
     }
+    map['judul'] = Variable<String>(judul);
+    map['deskripsi'] = Variable<String>(deskripsi);
+    map['jenis'] = Variable<String>(jenis);
+    map['prioritas'] = Variable<String>(prioritas);
+    map['status'] = Variable<String>(status);
     map['deadline'] = Variable<DateTime>(deadline);
-    map['prioritas'] = Variable<int>(prioritas);
-    map['selesai'] = Variable<bool>(selesai);
     if (!nullToAbsent || pengingatMenit != null) {
       map['pengingat_menit'] = Variable<int>(pengingatMenit);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || completedAt != null) {
+      map['completed_at'] = Variable<DateTime>(completedAt);
     }
     return map;
   }
@@ -1201,19 +1300,23 @@ class TugasData extends DataClass implements Insertable<TugasData> {
   TugasCompanion toCompanion(bool nullToAbsent) {
     return TugasCompanion(
       id: Value(id),
-      judul: Value(judul),
-      deskripsi: deskripsi == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deskripsi),
+      semester: Value(semester),
       matkulId: matkulId == null && nullToAbsent
           ? const Value.absent()
           : Value(matkulId),
-      deadline: Value(deadline),
+      judul: Value(judul),
+      deskripsi: Value(deskripsi),
+      jenis: Value(jenis),
       prioritas: Value(prioritas),
-      selesai: Value(selesai),
+      status: Value(status),
+      deadline: Value(deadline),
       pengingatMenit: pengingatMenit == null && nullToAbsent
           ? const Value.absent()
           : Value(pengingatMenit),
+      createdAt: Value(createdAt),
+      completedAt: completedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAt),
     );
   }
 
@@ -1224,13 +1327,17 @@ class TugasData extends DataClass implements Insertable<TugasData> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return TugasData(
       id: serializer.fromJson<int>(json['id']),
-      judul: serializer.fromJson<String>(json['judul']),
-      deskripsi: serializer.fromJson<String?>(json['deskripsi']),
+      semester: serializer.fromJson<int>(json['semester']),
       matkulId: serializer.fromJson<int?>(json['matkulId']),
+      judul: serializer.fromJson<String>(json['judul']),
+      deskripsi: serializer.fromJson<String>(json['deskripsi']),
+      jenis: serializer.fromJson<String>(json['jenis']),
+      prioritas: serializer.fromJson<String>(json['prioritas']),
+      status: serializer.fromJson<String>(json['status']),
       deadline: serializer.fromJson<DateTime>(json['deadline']),
-      prioritas: serializer.fromJson<int>(json['prioritas']),
-      selesai: serializer.fromJson<bool>(json['selesai']),
       pengingatMenit: serializer.fromJson<int?>(json['pengingatMenit']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
     );
   }
   @override
@@ -1238,49 +1345,67 @@ class TugasData extends DataClass implements Insertable<TugasData> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'judul': serializer.toJson<String>(judul),
-      'deskripsi': serializer.toJson<String?>(deskripsi),
+      'semester': serializer.toJson<int>(semester),
       'matkulId': serializer.toJson<int?>(matkulId),
+      'judul': serializer.toJson<String>(judul),
+      'deskripsi': serializer.toJson<String>(deskripsi),
+      'jenis': serializer.toJson<String>(jenis),
+      'prioritas': serializer.toJson<String>(prioritas),
+      'status': serializer.toJson<String>(status),
       'deadline': serializer.toJson<DateTime>(deadline),
-      'prioritas': serializer.toJson<int>(prioritas),
-      'selesai': serializer.toJson<bool>(selesai),
       'pengingatMenit': serializer.toJson<int?>(pengingatMenit),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'completedAt': serializer.toJson<DateTime?>(completedAt),
     };
   }
 
   TugasData copyWith({
     int? id,
-    String? judul,
-    Value<String?> deskripsi = const Value.absent(),
+    int? semester,
     Value<int?> matkulId = const Value.absent(),
+    String? judul,
+    String? deskripsi,
+    String? jenis,
+    String? prioritas,
+    String? status,
     DateTime? deadline,
-    int? prioritas,
-    bool? selesai,
     Value<int?> pengingatMenit = const Value.absent(),
+    DateTime? createdAt,
+    Value<DateTime?> completedAt = const Value.absent(),
   }) => TugasData(
     id: id ?? this.id,
-    judul: judul ?? this.judul,
-    deskripsi: deskripsi.present ? deskripsi.value : this.deskripsi,
+    semester: semester ?? this.semester,
     matkulId: matkulId.present ? matkulId.value : this.matkulId,
-    deadline: deadline ?? this.deadline,
+    judul: judul ?? this.judul,
+    deskripsi: deskripsi ?? this.deskripsi,
+    jenis: jenis ?? this.jenis,
     prioritas: prioritas ?? this.prioritas,
-    selesai: selesai ?? this.selesai,
+    status: status ?? this.status,
+    deadline: deadline ?? this.deadline,
     pengingatMenit: pengingatMenit.present
         ? pengingatMenit.value
         : this.pengingatMenit,
+    createdAt: createdAt ?? this.createdAt,
+    completedAt: completedAt.present ? completedAt.value : this.completedAt,
   );
   TugasData copyWithCompanion(TugasCompanion data) {
     return TugasData(
       id: data.id.present ? data.id.value : this.id,
+      semester: data.semester.present ? data.semester.value : this.semester,
+      matkulId: data.matkulId.present ? data.matkulId.value : this.matkulId,
       judul: data.judul.present ? data.judul.value : this.judul,
       deskripsi: data.deskripsi.present ? data.deskripsi.value : this.deskripsi,
-      matkulId: data.matkulId.present ? data.matkulId.value : this.matkulId,
-      deadline: data.deadline.present ? data.deadline.value : this.deadline,
+      jenis: data.jenis.present ? data.jenis.value : this.jenis,
       prioritas: data.prioritas.present ? data.prioritas.value : this.prioritas,
-      selesai: data.selesai.present ? data.selesai.value : this.selesai,
+      status: data.status.present ? data.status.value : this.status,
+      deadline: data.deadline.present ? data.deadline.value : this.deadline,
       pengingatMenit: data.pengingatMenit.present
           ? data.pengingatMenit.value
           : this.pengingatMenit,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      completedAt: data.completedAt.present
+          ? data.completedAt.value
+          : this.completedAt,
     );
   }
 
@@ -1288,13 +1413,17 @@ class TugasData extends DataClass implements Insertable<TugasData> {
   String toString() {
     return (StringBuffer('TugasData(')
           ..write('id: $id, ')
+          ..write('semester: $semester, ')
+          ..write('matkulId: $matkulId, ')
           ..write('judul: $judul, ')
           ..write('deskripsi: $deskripsi, ')
-          ..write('matkulId: $matkulId, ')
-          ..write('deadline: $deadline, ')
+          ..write('jenis: $jenis, ')
           ..write('prioritas: $prioritas, ')
-          ..write('selesai: $selesai, ')
-          ..write('pengingatMenit: $pengingatMenit')
+          ..write('status: $status, ')
+          ..write('deadline: $deadline, ')
+          ..write('pengingatMenit: $pengingatMenit, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('completedAt: $completedAt')
           ..write(')'))
         .toString();
   }
@@ -1302,100 +1431,135 @@ class TugasData extends DataClass implements Insertable<TugasData> {
   @override
   int get hashCode => Object.hash(
     id,
+    semester,
+    matkulId,
     judul,
     deskripsi,
-    matkulId,
-    deadline,
+    jenis,
     prioritas,
-    selesai,
+    status,
+    deadline,
     pengingatMenit,
+    createdAt,
+    completedAt,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is TugasData &&
           other.id == this.id &&
+          other.semester == this.semester &&
+          other.matkulId == this.matkulId &&
           other.judul == this.judul &&
           other.deskripsi == this.deskripsi &&
-          other.matkulId == this.matkulId &&
-          other.deadline == this.deadline &&
+          other.jenis == this.jenis &&
           other.prioritas == this.prioritas &&
-          other.selesai == this.selesai &&
-          other.pengingatMenit == this.pengingatMenit);
+          other.status == this.status &&
+          other.deadline == this.deadline &&
+          other.pengingatMenit == this.pengingatMenit &&
+          other.createdAt == this.createdAt &&
+          other.completedAt == this.completedAt);
 }
 
 class TugasCompanion extends UpdateCompanion<TugasData> {
   final Value<int> id;
-  final Value<String> judul;
-  final Value<String?> deskripsi;
+  final Value<int> semester;
   final Value<int?> matkulId;
+  final Value<String> judul;
+  final Value<String> deskripsi;
+  final Value<String> jenis;
+  final Value<String> prioritas;
+  final Value<String> status;
   final Value<DateTime> deadline;
-  final Value<int> prioritas;
-  final Value<bool> selesai;
   final Value<int?> pengingatMenit;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> completedAt;
   const TugasCompanion({
     this.id = const Value.absent(),
+    this.semester = const Value.absent(),
+    this.matkulId = const Value.absent(),
     this.judul = const Value.absent(),
     this.deskripsi = const Value.absent(),
-    this.matkulId = const Value.absent(),
-    this.deadline = const Value.absent(),
+    this.jenis = const Value.absent(),
     this.prioritas = const Value.absent(),
-    this.selesai = const Value.absent(),
+    this.status = const Value.absent(),
+    this.deadline = const Value.absent(),
     this.pengingatMenit = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.completedAt = const Value.absent(),
   });
   TugasCompanion.insert({
     this.id = const Value.absent(),
+    this.semester = const Value.absent(),
+    this.matkulId = const Value.absent(),
     required String judul,
     this.deskripsi = const Value.absent(),
-    this.matkulId = const Value.absent(),
+    this.jenis = const Value.absent(),
+    this.prioritas = const Value.absent(),
+    this.status = const Value.absent(),
     required DateTime deadline,
-    required int prioritas,
-    this.selesai = const Value.absent(),
     this.pengingatMenit = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.completedAt = const Value.absent(),
   }) : judul = Value(judul),
-       deadline = Value(deadline),
-       prioritas = Value(prioritas);
+       deadline = Value(deadline);
   static Insertable<TugasData> custom({
     Expression<int>? id,
+    Expression<int>? semester,
+    Expression<int>? matkulId,
     Expression<String>? judul,
     Expression<String>? deskripsi,
-    Expression<int>? matkulId,
+    Expression<String>? jenis,
+    Expression<String>? prioritas,
+    Expression<String>? status,
     Expression<DateTime>? deadline,
-    Expression<int>? prioritas,
-    Expression<bool>? selesai,
     Expression<int>? pengingatMenit,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? completedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (semester != null) 'semester': semester,
+      if (matkulId != null) 'matkul_id': matkulId,
       if (judul != null) 'judul': judul,
       if (deskripsi != null) 'deskripsi': deskripsi,
-      if (matkulId != null) 'matkul_id': matkulId,
-      if (deadline != null) 'deadline': deadline,
+      if (jenis != null) 'jenis': jenis,
       if (prioritas != null) 'prioritas': prioritas,
-      if (selesai != null) 'selesai': selesai,
+      if (status != null) 'status': status,
+      if (deadline != null) 'deadline': deadline,
       if (pengingatMenit != null) 'pengingat_menit': pengingatMenit,
+      if (createdAt != null) 'created_at': createdAt,
+      if (completedAt != null) 'completed_at': completedAt,
     });
   }
 
   TugasCompanion copyWith({
     Value<int>? id,
-    Value<String>? judul,
-    Value<String?>? deskripsi,
+    Value<int>? semester,
     Value<int?>? matkulId,
+    Value<String>? judul,
+    Value<String>? deskripsi,
+    Value<String>? jenis,
+    Value<String>? prioritas,
+    Value<String>? status,
     Value<DateTime>? deadline,
-    Value<int>? prioritas,
-    Value<bool>? selesai,
     Value<int?>? pengingatMenit,
+    Value<DateTime>? createdAt,
+    Value<DateTime?>? completedAt,
   }) {
     return TugasCompanion(
       id: id ?? this.id,
+      semester: semester ?? this.semester,
+      matkulId: matkulId ?? this.matkulId,
       judul: judul ?? this.judul,
       deskripsi: deskripsi ?? this.deskripsi,
-      matkulId: matkulId ?? this.matkulId,
-      deadline: deadline ?? this.deadline,
+      jenis: jenis ?? this.jenis,
       prioritas: prioritas ?? this.prioritas,
-      selesai: selesai ?? this.selesai,
+      status: status ?? this.status,
+      deadline: deadline ?? this.deadline,
       pengingatMenit: pengingatMenit ?? this.pengingatMenit,
+      createdAt: createdAt ?? this.createdAt,
+      completedAt: completedAt ?? this.completedAt,
     );
   }
 
@@ -1405,26 +1569,38 @@ class TugasCompanion extends UpdateCompanion<TugasData> {
     if (id.present) {
       map['id'] = Variable<int>(id.value);
     }
+    if (semester.present) {
+      map['semester'] = Variable<int>(semester.value);
+    }
+    if (matkulId.present) {
+      map['matkul_id'] = Variable<int>(matkulId.value);
+    }
     if (judul.present) {
       map['judul'] = Variable<String>(judul.value);
     }
     if (deskripsi.present) {
       map['deskripsi'] = Variable<String>(deskripsi.value);
     }
-    if (matkulId.present) {
-      map['matkul_id'] = Variable<int>(matkulId.value);
+    if (jenis.present) {
+      map['jenis'] = Variable<String>(jenis.value);
+    }
+    if (prioritas.present) {
+      map['prioritas'] = Variable<String>(prioritas.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
     }
     if (deadline.present) {
       map['deadline'] = Variable<DateTime>(deadline.value);
     }
-    if (prioritas.present) {
-      map['prioritas'] = Variable<int>(prioritas.value);
-    }
-    if (selesai.present) {
-      map['selesai'] = Variable<bool>(selesai.value);
-    }
     if (pengingatMenit.present) {
       map['pengingat_menit'] = Variable<int>(pengingatMenit.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<DateTime>(completedAt.value);
     }
     return map;
   }
@@ -1433,13 +1609,361 @@ class TugasCompanion extends UpdateCompanion<TugasData> {
   String toString() {
     return (StringBuffer('TugasCompanion(')
           ..write('id: $id, ')
+          ..write('semester: $semester, ')
+          ..write('matkulId: $matkulId, ')
           ..write('judul: $judul, ')
           ..write('deskripsi: $deskripsi, ')
-          ..write('matkulId: $matkulId, ')
-          ..write('deadline: $deadline, ')
+          ..write('jenis: $jenis, ')
           ..write('prioritas: $prioritas, ')
-          ..write('selesai: $selesai, ')
-          ..write('pengingatMenit: $pengingatMenit')
+          ..write('status: $status, ')
+          ..write('deadline: $deadline, ')
+          ..write('pengingatMenit: $pengingatMenit, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('completedAt: $completedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SubTugasTable extends SubTugas
+    with TableInfo<$SubTugasTable, SubTugasData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SubTugasTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _tugasIdMeta = const VerificationMeta(
+    'tugasId',
+  );
+  @override
+  late final GeneratedColumn<int> tugasId = GeneratedColumn<int>(
+    'tugas_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES tugas (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _judulMeta = const VerificationMeta('judul');
+  @override
+  late final GeneratedColumn<String> judul = GeneratedColumn<String>(
+    'judul',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isSelesaiMeta = const VerificationMeta(
+    'isSelesai',
+  );
+  @override
+  late final GeneratedColumn<bool> isSelesai = GeneratedColumn<bool>(
+    'is_selesai',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_selesai" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _urutanMeta = const VerificationMeta('urutan');
+  @override
+  late final GeneratedColumn<int> urutan = GeneratedColumn<int>(
+    'urutan',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, tugasId, judul, isSelesai, urutan];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sub_tugas';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SubTugasData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('tugas_id')) {
+      context.handle(
+        _tugasIdMeta,
+        tugasId.isAcceptableOrUnknown(data['tugas_id']!, _tugasIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tugasIdMeta);
+    }
+    if (data.containsKey('judul')) {
+      context.handle(
+        _judulMeta,
+        judul.isAcceptableOrUnknown(data['judul']!, _judulMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_judulMeta);
+    }
+    if (data.containsKey('is_selesai')) {
+      context.handle(
+        _isSelesaiMeta,
+        isSelesai.isAcceptableOrUnknown(data['is_selesai']!, _isSelesaiMeta),
+      );
+    }
+    if (data.containsKey('urutan')) {
+      context.handle(
+        _urutanMeta,
+        urutan.isAcceptableOrUnknown(data['urutan']!, _urutanMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SubTugasData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SubTugasData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      tugasId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}tugas_id'],
+      )!,
+      judul: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}judul'],
+      )!,
+      isSelesai: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_selesai'],
+      )!,
+      urutan: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}urutan'],
+      )!,
+    );
+  }
+
+  @override
+  $SubTugasTable createAlias(String alias) {
+    return $SubTugasTable(attachedDatabase, alias);
+  }
+}
+
+class SubTugasData extends DataClass implements Insertable<SubTugasData> {
+  final int id;
+  final int tugasId;
+  final String judul;
+  final bool isSelesai;
+  final int urutan;
+  const SubTugasData({
+    required this.id,
+    required this.tugasId,
+    required this.judul,
+    required this.isSelesai,
+    required this.urutan,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['tugas_id'] = Variable<int>(tugasId);
+    map['judul'] = Variable<String>(judul);
+    map['is_selesai'] = Variable<bool>(isSelesai);
+    map['urutan'] = Variable<int>(urutan);
+    return map;
+  }
+
+  SubTugasCompanion toCompanion(bool nullToAbsent) {
+    return SubTugasCompanion(
+      id: Value(id),
+      tugasId: Value(tugasId),
+      judul: Value(judul),
+      isSelesai: Value(isSelesai),
+      urutan: Value(urutan),
+    );
+  }
+
+  factory SubTugasData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SubTugasData(
+      id: serializer.fromJson<int>(json['id']),
+      tugasId: serializer.fromJson<int>(json['tugasId']),
+      judul: serializer.fromJson<String>(json['judul']),
+      isSelesai: serializer.fromJson<bool>(json['isSelesai']),
+      urutan: serializer.fromJson<int>(json['urutan']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'tugasId': serializer.toJson<int>(tugasId),
+      'judul': serializer.toJson<String>(judul),
+      'isSelesai': serializer.toJson<bool>(isSelesai),
+      'urutan': serializer.toJson<int>(urutan),
+    };
+  }
+
+  SubTugasData copyWith({
+    int? id,
+    int? tugasId,
+    String? judul,
+    bool? isSelesai,
+    int? urutan,
+  }) => SubTugasData(
+    id: id ?? this.id,
+    tugasId: tugasId ?? this.tugasId,
+    judul: judul ?? this.judul,
+    isSelesai: isSelesai ?? this.isSelesai,
+    urutan: urutan ?? this.urutan,
+  );
+  SubTugasData copyWithCompanion(SubTugasCompanion data) {
+    return SubTugasData(
+      id: data.id.present ? data.id.value : this.id,
+      tugasId: data.tugasId.present ? data.tugasId.value : this.tugasId,
+      judul: data.judul.present ? data.judul.value : this.judul,
+      isSelesai: data.isSelesai.present ? data.isSelesai.value : this.isSelesai,
+      urutan: data.urutan.present ? data.urutan.value : this.urutan,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SubTugasData(')
+          ..write('id: $id, ')
+          ..write('tugasId: $tugasId, ')
+          ..write('judul: $judul, ')
+          ..write('isSelesai: $isSelesai, ')
+          ..write('urutan: $urutan')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, tugasId, judul, isSelesai, urutan);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SubTugasData &&
+          other.id == this.id &&
+          other.tugasId == this.tugasId &&
+          other.judul == this.judul &&
+          other.isSelesai == this.isSelesai &&
+          other.urutan == this.urutan);
+}
+
+class SubTugasCompanion extends UpdateCompanion<SubTugasData> {
+  final Value<int> id;
+  final Value<int> tugasId;
+  final Value<String> judul;
+  final Value<bool> isSelesai;
+  final Value<int> urutan;
+  const SubTugasCompanion({
+    this.id = const Value.absent(),
+    this.tugasId = const Value.absent(),
+    this.judul = const Value.absent(),
+    this.isSelesai = const Value.absent(),
+    this.urutan = const Value.absent(),
+  });
+  SubTugasCompanion.insert({
+    this.id = const Value.absent(),
+    required int tugasId,
+    required String judul,
+    this.isSelesai = const Value.absent(),
+    this.urutan = const Value.absent(),
+  }) : tugasId = Value(tugasId),
+       judul = Value(judul);
+  static Insertable<SubTugasData> custom({
+    Expression<int>? id,
+    Expression<int>? tugasId,
+    Expression<String>? judul,
+    Expression<bool>? isSelesai,
+    Expression<int>? urutan,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (tugasId != null) 'tugas_id': tugasId,
+      if (judul != null) 'judul': judul,
+      if (isSelesai != null) 'is_selesai': isSelesai,
+      if (urutan != null) 'urutan': urutan,
+    });
+  }
+
+  SubTugasCompanion copyWith({
+    Value<int>? id,
+    Value<int>? tugasId,
+    Value<String>? judul,
+    Value<bool>? isSelesai,
+    Value<int>? urutan,
+  }) {
+    return SubTugasCompanion(
+      id: id ?? this.id,
+      tugasId: tugasId ?? this.tugasId,
+      judul: judul ?? this.judul,
+      isSelesai: isSelesai ?? this.isSelesai,
+      urutan: urutan ?? this.urutan,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (tugasId.present) {
+      map['tugas_id'] = Variable<int>(tugasId.value);
+    }
+    if (judul.present) {
+      map['judul'] = Variable<String>(judul.value);
+    }
+    if (isSelesai.present) {
+      map['is_selesai'] = Variable<bool>(isSelesai.value);
+    }
+    if (urutan.present) {
+      map['urutan'] = Variable<int>(urutan.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SubTugasCompanion(')
+          ..write('id: $id, ')
+          ..write('tugasId: $tugasId, ')
+          ..write('judul: $judul, ')
+          ..write('isSelesai: $isSelesai, ')
+          ..write('urutan: $urutan')
           ..write(')'))
         .toString();
   }
@@ -2305,6 +2829,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $MatkulTable matkul = $MatkulTable(this);
   late final $TugasTable tugas = $TugasTable(this);
+  late final $SubTugasTable subTugas = $SubTugasTable(this);
   late final $TransaksiTable transaksi = $TransaksiTable(this);
   late final $BudgetTable budget = $BudgetTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
@@ -2315,6 +2840,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     matkul,
     tugas,
+    subTugas,
     transaksi,
     budget,
     appSettings,
@@ -2327,6 +2853,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('tugas', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'tugas',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('sub_tugas', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -2861,23 +3394,31 @@ typedef $$MatkulTableProcessedTableManager =
     >;
 typedef $$TugasTableCreateCompanionBuilder = TugasCompanion Function({
   Value<int> id,
-  required String judul,
-  Value<String?> deskripsi,
+  Value<int> semester,
   Value<int?> matkulId,
+  required String judul,
+  Value<String> deskripsi,
+  Value<String> jenis,
+  Value<String> prioritas,
+  Value<String> status,
   required DateTime deadline,
-  required int prioritas,
-  Value<bool> selesai,
   Value<int?> pengingatMenit,
+  Value<DateTime> createdAt,
+  Value<DateTime?> completedAt,
 });
 typedef $$TugasTableUpdateCompanionBuilder = TugasCompanion Function({
   Value<int> id,
-  Value<String> judul,
-  Value<String?> deskripsi,
+  Value<int> semester,
   Value<int?> matkulId,
+  Value<String> judul,
+  Value<String> deskripsi,
+  Value<String> jenis,
+  Value<String> prioritas,
+  Value<String> status,
   Value<DateTime> deadline,
-  Value<int> prioritas,
-  Value<bool> selesai,
   Value<int?> pengingatMenit,
+  Value<DateTime> createdAt,
+  Value<DateTime?> completedAt,
 });
 
 final class $$TugasTableReferences
@@ -2900,6 +3441,24 @@ final class $$TugasTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<$SubTugasTable, List<SubTugasData>>
+  _subTugasRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.subTugas,
+    aliasName: 'tugas__id__sub_tugas__tugas_id',
+  );
+
+  $$SubTugasTableProcessedTableManager get subTugasRefs {
+    final manager = $$SubTugasTableTableManager(
+      $_db,
+      $_db.subTugas,
+    ).filter((f) => f.tugasId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_subTugasRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$TugasTableFilterComposer extends Composer<_$AppDatabase, $TugasTable> {
@@ -2915,6 +3474,11 @@ class $$TugasTableFilterComposer extends Composer<_$AppDatabase, $TugasTable> {
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get semester => $composableBuilder(
+    column: $table.semester,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get judul => $composableBuilder(
     column: $table.judul,
     builder: (column) => ColumnFilters(column),
@@ -2925,23 +3489,38 @@ class $$TugasTableFilterComposer extends Composer<_$AppDatabase, $TugasTable> {
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get jenis => $composableBuilder(
+    column: $table.jenis,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get prioritas => $composableBuilder(
+    column: $table.prioritas,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<DateTime> get deadline => $composableBuilder(
     column: $table.deadline,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get prioritas => $composableBuilder(
-    column: $table.prioritas,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get selesai => $composableBuilder(
-    column: $table.selesai,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<int> get pengingatMenit => $composableBuilder(
     column: $table.pengingatMenit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2967,6 +3546,31 @@ class $$TugasTableFilterComposer extends Composer<_$AppDatabase, $TugasTable> {
     );
     return composer;
   }
+
+  Expression<bool> subTugasRefs(
+    Expression<bool> Function($$SubTugasTableFilterComposer f) f,
+  ) {
+    final $$SubTugasTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.subTugas,
+      getReferencedColumn: (t) => t.tugasId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SubTugasTableFilterComposer(
+            $db: $db,
+            $table: $db.subTugas,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$TugasTableOrderingComposer
@@ -2983,6 +3587,11 @@ class $$TugasTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get semester => $composableBuilder(
+    column: $table.semester,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get judul => $composableBuilder(
     column: $table.judul,
     builder: (column) => ColumnOrderings(column),
@@ -2993,23 +3602,38 @@ class $$TugasTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get jenis => $composableBuilder(
+    column: $table.jenis,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get prioritas => $composableBuilder(
+    column: $table.prioritas,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get deadline => $composableBuilder(
     column: $table.deadline,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get prioritas => $composableBuilder(
-    column: $table.prioritas,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get selesai => $composableBuilder(
-    column: $table.selesai,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<int> get pengingatMenit => $composableBuilder(
     column: $table.pengingatMenit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -3049,23 +3673,37 @@ class $$TugasTableAnnotationComposer
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
+  GeneratedColumn<int> get semester =>
+      $composableBuilder(column: $table.semester, builder: (column) => column);
+
   GeneratedColumn<String> get judul =>
       $composableBuilder(column: $table.judul, builder: (column) => column);
 
   GeneratedColumn<String> get deskripsi =>
       $composableBuilder(column: $table.deskripsi, builder: (column) => column);
 
+  GeneratedColumn<String> get jenis =>
+      $composableBuilder(column: $table.jenis, builder: (column) => column);
+
+  GeneratedColumn<String> get prioritas =>
+      $composableBuilder(column: $table.prioritas, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
   GeneratedColumn<DateTime> get deadline =>
       $composableBuilder(column: $table.deadline, builder: (column) => column);
 
-  GeneratedColumn<int> get prioritas =>
-      $composableBuilder(column: $table.prioritas, builder: (column) => column);
-
-  GeneratedColumn<bool> get selesai =>
-      $composableBuilder(column: $table.selesai, builder: (column) => column);
-
   GeneratedColumn<int> get pengingatMenit => $composableBuilder(
     column: $table.pengingatMenit,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
     builder: (column) => column,
   );
 
@@ -3091,6 +3729,31 @@ class $$TugasTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> subTugasRefs<T extends Object>(
+    Expression<T> Function($$SubTugasTableAnnotationComposer a) f,
+  ) {
+    final $$SubTugasTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.subTugas,
+      getReferencedColumn: (t) => t.tugasId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SubTugasTableAnnotationComposer(
+            $db: $db,
+            $table: $db.subTugas,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$TugasTableTableManager
@@ -3106,7 +3769,7 @@ class $$TugasTableTableManager
           $$TugasTableUpdateCompanionBuilder,
           (TugasData, $$TugasTableReferences),
           TugasData,
-          PrefetchHooks Function({bool matkulId})
+          PrefetchHooks Function({bool matkulId, bool subTugasRefs})
         > {
   $$TugasTableTableManager(_$AppDatabase db, $TugasTable table)
     : super(
@@ -3122,42 +3785,58 @@ class $$TugasTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                Value<String> judul = const Value.absent(),
-                Value<String?> deskripsi = const Value.absent(),
+                Value<int> semester = const Value.absent(),
                 Value<int?> matkulId = const Value.absent(),
+                Value<String> judul = const Value.absent(),
+                Value<String> deskripsi = const Value.absent(),
+                Value<String> jenis = const Value.absent(),
+                Value<String> prioritas = const Value.absent(),
+                Value<String> status = const Value.absent(),
                 Value<DateTime> deadline = const Value.absent(),
-                Value<int> prioritas = const Value.absent(),
-                Value<bool> selesai = const Value.absent(),
                 Value<int?> pengingatMenit = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
               }) => TugasCompanion(
                 id: id,
+                semester: semester,
+                matkulId: matkulId,
                 judul: judul,
                 deskripsi: deskripsi,
-                matkulId: matkulId,
-                deadline: deadline,
+                jenis: jenis,
                 prioritas: prioritas,
-                selesai: selesai,
+                status: status,
+                deadline: deadline,
                 pengingatMenit: pengingatMenit,
+                createdAt: createdAt,
+                completedAt: completedAt,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                required String judul,
-                Value<String?> deskripsi = const Value.absent(),
+                Value<int> semester = const Value.absent(),
                 Value<int?> matkulId = const Value.absent(),
+                required String judul,
+                Value<String> deskripsi = const Value.absent(),
+                Value<String> jenis = const Value.absent(),
+                Value<String> prioritas = const Value.absent(),
+                Value<String> status = const Value.absent(),
                 required DateTime deadline,
-                required int prioritas,
-                Value<bool> selesai = const Value.absent(),
                 Value<int?> pengingatMenit = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
               }) => TugasCompanion.insert(
                 id: id,
+                semester: semester,
+                matkulId: matkulId,
                 judul: judul,
                 deskripsi: deskripsi,
-                matkulId: matkulId,
-                deadline: deadline,
+                jenis: jenis,
                 prioritas: prioritas,
-                selesai: selesai,
+                status: status,
+                deadline: deadline,
                 pengingatMenit: pengingatMenit,
+                createdAt: createdAt,
+                completedAt: completedAt,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -3167,10 +3846,10 @@ class $$TugasTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({matkulId = false}) {
+          prefetchHooksCallback: ({matkulId = false, subTugasRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [],
+              explicitlyWatchedTables: [if (subTugasRefs) db.subTugas],
               addJoins:
                   <
                     T extends TableManagerState<
@@ -3203,7 +3882,24 @@ class $$TugasTableTableManager
                     return state;
                   },
               getPrefetchedDataCallback: (items) async {
-                return [];
+                return [
+                  if (subTugasRefs)
+                    await $_getPrefetchedDataByColumns<
+                      TugasData,
+                      $TugasTable,
+                      SubTugasData,
+                      $SubTugasTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$TugasTableReferences
+                          ._subTugasRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$TugasTableReferences(db, table, p0).subTugasRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'tugas_id',
+                      typedResults: items,
+                    ),
+                ];
               },
             );
           },
@@ -3223,7 +3919,314 @@ typedef $$TugasTableProcessedTableManager =
       $$TugasTableUpdateCompanionBuilder,
       (TugasData, $$TugasTableReferences),
       TugasData,
-      PrefetchHooks Function({bool matkulId})
+      PrefetchHooks Function({bool matkulId, bool subTugasRefs})
+    >;
+typedef $$SubTugasTableCreateCompanionBuilder = SubTugasCompanion Function({
+  Value<int> id,
+  required int tugasId,
+  required String judul,
+  Value<bool> isSelesai,
+  Value<int> urutan,
+});
+typedef $$SubTugasTableUpdateCompanionBuilder = SubTugasCompanion Function({
+  Value<int> id,
+  Value<int> tugasId,
+  Value<String> judul,
+  Value<bool> isSelesai,
+  Value<int> urutan,
+});
+
+final class $$SubTugasTableReferences
+    extends BaseReferences<_$AppDatabase, $SubTugasTable, SubTugasData> {
+  $$SubTugasTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $TugasTable _tugasIdTable(_$AppDatabase db) =>
+      db.tugas.createAlias('sub_tugas__tugas_id__tugas__id');
+
+  $$TugasTableProcessedTableManager get tugasId {
+    final $_column = $_itemColumn<int>('tugas_id')!;
+
+    final manager = $$TugasTableTableManager(
+      $_db,
+      $_db.tugas,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_tugasIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SubTugasTableFilterComposer
+    extends Composer<_$AppDatabase, $SubTugasTable> {
+  $$SubTugasTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get judul => $composableBuilder(
+    column: $table.judul,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isSelesai => $composableBuilder(
+    column: $table.isSelesai,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get urutan => $composableBuilder(
+    column: $table.urutan,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$TugasTableFilterComposer get tugasId {
+    final $$TugasTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tugasId,
+      referencedTable: $db.tugas,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TugasTableFilterComposer(
+            $db: $db,
+            $table: $db.tugas,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SubTugasTableOrderingComposer
+    extends Composer<_$AppDatabase, $SubTugasTable> {
+  $$SubTugasTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get judul => $composableBuilder(
+    column: $table.judul,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isSelesai => $composableBuilder(
+    column: $table.isSelesai,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get urutan => $composableBuilder(
+    column: $table.urutan,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$TugasTableOrderingComposer get tugasId {
+    final $$TugasTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tugasId,
+      referencedTable: $db.tugas,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TugasTableOrderingComposer(
+            $db: $db,
+            $table: $db.tugas,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SubTugasTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SubTugasTable> {
+  $$SubTugasTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get judul =>
+      $composableBuilder(column: $table.judul, builder: (column) => column);
+
+  GeneratedColumn<bool> get isSelesai =>
+      $composableBuilder(column: $table.isSelesai, builder: (column) => column);
+
+  GeneratedColumn<int> get urutan =>
+      $composableBuilder(column: $table.urutan, builder: (column) => column);
+
+  $$TugasTableAnnotationComposer get tugasId {
+    final $$TugasTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tugasId,
+      referencedTable: $db.tugas,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TugasTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tugas,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SubTugasTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SubTugasTable,
+          SubTugasData,
+          $$SubTugasTableFilterComposer,
+          $$SubTugasTableOrderingComposer,
+          $$SubTugasTableAnnotationComposer,
+          $$SubTugasTableCreateCompanionBuilder,
+          $$SubTugasTableUpdateCompanionBuilder,
+          (SubTugasData, $$SubTugasTableReferences),
+          SubTugasData,
+          PrefetchHooks Function({bool tugasId})
+        > {
+  $$SubTugasTableTableManager(_$AppDatabase db, $SubTugasTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SubTugasTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SubTugasTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SubTugasTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> tugasId = const Value.absent(),
+                Value<String> judul = const Value.absent(),
+                Value<bool> isSelesai = const Value.absent(),
+                Value<int> urutan = const Value.absent(),
+              }) => SubTugasCompanion(
+                id: id,
+                tugasId: tugasId,
+                judul: judul,
+                isSelesai: isSelesai,
+                urutan: urutan,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int tugasId,
+                required String judul,
+                Value<bool> isSelesai = const Value.absent(),
+                Value<int> urutan = const Value.absent(),
+              }) => SubTugasCompanion.insert(
+                id: id,
+                tugasId: tugasId,
+                judul: judul,
+                isSelesai: isSelesai,
+                urutan: urutan,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SubTugasTable, SubTugasData>(table),
+                  $$SubTugasTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({tugasId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (tugasId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.tugasId,
+                        referencedTable: $$SubTugasTableReferences
+                            ._tugasIdTable(db),
+                        referencedColumn: $$SubTugasTableReferences
+                            ._tugasIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SubTugasTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SubTugasTable,
+      SubTugasData,
+      $$SubTugasTableFilterComposer,
+      $$SubTugasTableOrderingComposer,
+      $$SubTugasTableAnnotationComposer,
+      $$SubTugasTableCreateCompanionBuilder,
+      $$SubTugasTableUpdateCompanionBuilder,
+      (SubTugasData, $$SubTugasTableReferences),
+      SubTugasData,
+      PrefetchHooks Function({bool tugasId})
     >;
 typedef $$TransaksiTableCreateCompanionBuilder = TransaksiCompanion Function({
   Value<int> id,
@@ -3747,6 +4750,8 @@ class $AppDatabaseManager {
       $$MatkulTableTableManager(_db, _db.matkul);
   $$TugasTableTableManager get tugas =>
       $$TugasTableTableManager(_db, _db.tugas);
+  $$SubTugasTableTableManager get subTugas =>
+      $$SubTugasTableTableManager(_db, _db.subTugas);
   $$TransaksiTableTableManager get transaksi =>
       $$TransaksiTableTableManager(_db, _db.transaksi);
   $$BudgetTableTableManager get budget =>

@@ -29,7 +29,14 @@ void main() {
 
       expect(
         tableNames,
-        containsAll(<String>['matkul', 'tugas', 'transaksi', 'budget']),
+        containsAll(<String>[
+          'matkul',
+          'tugas',
+          'sub_tugas',
+          'transaksi',
+          'budget',
+          'app_settings',
+        ]),
       );
     });
 
@@ -53,7 +60,7 @@ void main() {
               deskripsi: const Value('Bangun fondasi aplikasi mahasiswa'),
               matkulId: Value(matkulId),
               deadline: deadline,
-              prioritas: 3,
+              prioritas: const Value('tinggi'),
               pengingatMenit: const Value(60),
             ),
           );
@@ -81,7 +88,7 @@ void main() {
       expect(tugasList, hasLength(1));
       expect(tugasList.first.id, tugasId);
       expect(tugasList.first.matkulId, matkulId);
-      expect(tugasList.first.selesai, isFalse);
+      expect(tugasList.first.status, 'belum_mulai');
 
       final transaksiList = await db.watchAllTransaksi().first;
       expect(transaksiList, hasLength(1));
@@ -101,7 +108,7 @@ void main() {
                 judul: 'Tugas Invalid FK',
                 matkulId: const Value(9999),
                 deadline: DateTime(2026, 12, 25),
-                prioritas: 2,
+                prioritas: const Value('sedang'),
               ),
             ),
         throwsA(isA<SqliteException>()),
@@ -126,7 +133,7 @@ void main() {
               judul: 'Desain Skema SQLite',
               matkulId: Value(matkulId),
               deadline: DateTime(2026, 12, 18, 17, 0),
-              prioritas: 2,
+              prioritas: const Value('sedang'),
             ),
           );
 

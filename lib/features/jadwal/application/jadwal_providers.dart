@@ -9,6 +9,7 @@ import 'package:kuliahku/features/jadwal/application/jadwal_logic.dart';
 import 'package:kuliahku/features/jadwal/data/matkul_repository.dart';
 import 'package:kuliahku/features/jadwal/domain/jadwal_semester_logic.dart';
 import 'package:kuliahku/features/jadwal/domain/jadwal_view_logic.dart';
+import 'package:kuliahku/features/tugas/application/tugas_providers.dart';
 
 /// Fungsi jam lokal yang dapat di-override pada pengujian agar deterministik.
 typedef NowClock = DateTime Function();
@@ -319,31 +320,50 @@ class JadwalActionNotifier extends Notifier<bool> {
 
       await repo.setActiveSemester(targetSemester);
 
-      final oldMatkulList = await repo.getMatkulBySemester(oldSemester);
-      for (final matkul in oldMatkulList) {
-        await _cancelReminderFailSafe(matkul.id);
-      }
-
-      final newMatkulList = await repo.getMatkulBySemester(targetSemester);
       String? warning;
-      for (final matkul in newMatkulList) {
-        if (matkul.pengingatMenit != null && matkul.pengingatMenit! > 0) {
-          final resultWarning = await _scheduleReminderFailSafe(
-            matkulId: matkul.id,
-            nama: matkul.nama,
-            ruangan: matkul.ruangan,
-            hari: matkul.hari,
-            jamMulai: matkul.jamMulai,
-            jamSelesai: matkul.jamSelesai,
-            pengingatMenit: matkul.pengingatMenit,
-          );
-          if (resultWarning != null) {
-            warning =
-                'Semester berhasil diubah, tetapi pengingat tidak aktif karena izin notifikasi belum diberikan.';
-            break;
+      // 1. Sinkronisasi notifikasi Jadwal dalam blok try-catch independen.
+      try {
+        final oldMatkulList = await repo.getMatkulBySemester(oldSemester);
+        for (final matkul in oldMatkulList) {
+          await _cancelReminderFailSafe(matkul.id);
+        }
+
+        final newMatkulList = await repo.getMatkulBySemester(targetSemester);
+        for (final matkul in newMatkulList) {
+          if (matkul.pengingatMenit != null && matkul.pengingatMenit! > 0) {
+            final resultWarning = await _scheduleReminderFailSafe(
+              matkulId: matkul.id,
+              nama: matkul.nama,
+              ruangan: matkul.ruangan,
+              hari: matkul.hari,
+              jamMulai: matkul.jamMulai,
+              jamSelesai: matkul.jamSelesai,
+              pengingatMenit: matkul.pengingatMenit,
+            );
+            if (resultWarning != null) {
+              warning =
+                  'Semester berhasil diubah, tetapi pengingat tidak aktif karena izin notifikasi belum diberikan.';
+              break;
+            }
           }
         }
+      } catch (_) {
+        // Isolasi modul: kegagalan sinkronisasi Jadwal tidak mengganggu Tugas.
       }
+
+      // 2. Sinkronisasi notifikasi Tugas secara terpisah dalam blok try-catch independen.
+      try {
+        final tugasWarning = await ref
+            .read(tugasActionProvider.notifier)
+            .syncTugasRemindersForSemester(
+              oldSemester: oldSemester,
+              newSemester: targetSemester,
+            );
+        warning ??= tugasWarning;
+      } catch (_) {
+        // Isolasi modul: kegagalan sinkronisasi Tugas tidak mengganggu Jadwal.
+      }
+
       return warning;
     } finally {
       state = false;

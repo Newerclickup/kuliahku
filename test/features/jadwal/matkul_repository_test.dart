@@ -116,7 +116,7 @@ void main() {
               judul: 'Normalisasi ERD',
               matkulId: Value(matkulId),
               deadline: DateTime(2026, 12, 20, 23, 59),
-              prioritas: 3,
+              prioritas: const Value('tinggi'),
             ),
           );
 
