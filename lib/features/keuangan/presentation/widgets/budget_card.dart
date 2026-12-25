@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kuliahku/core/theme/app_theme.dart';
 import 'package:kuliahku/core/utils/formatters.dart';
 import 'package:kuliahku/features/keuangan/application/keuangan_providers.dart';
 import 'package:kuliahku/features/keuangan/domain/keuangan_logic.dart';
@@ -16,20 +17,18 @@ class BudgetCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final info = ref.watch(budgetInfoProvider);
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: info.when(
-          skipLoadingOnReload: true,
-          data: (data) => data.status == BudgetStatus.tanpaBudget
-              ? _TanpaBudget(onAtur: onAtur)
-              : _DenganBudget(info: data, onAtur: onAtur),
-          loading: () => const SizedBox(
-            height: 64,
-            child: Center(child: CircularProgressIndicator()),
-          ),
-          error: (error, _) => Text('Gagal memuat budget: $error'),
+    return AppSurfaceCard(
+      padding: const EdgeInsets.all(16),
+      child: info.when(
+        skipLoadingOnReload: true,
+        data: (data) => data.status == BudgetStatus.tanpaBudget
+            ? _TanpaBudget(onAtur: onAtur)
+            : _DenganBudget(info: data, onAtur: onAtur),
+        loading: () => const SizedBox(
+          height: 64,
+          child: Center(child: CircularProgressIndicator()),
         ),
+        error: (error, _) => Text('Gagal memuat budget: $error'),
       ),
     );
   }
@@ -43,10 +42,22 @@ class _TanpaBudget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
     return Row(
       children: [
-        Icon(Icons.savings_outlined, color: theme.colorScheme.primary),
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: colorScheme.primaryContainer,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(
+            Icons.savings_outlined,
+            size: 20,
+            color: colorScheme.onPrimaryContainer,
+          ),
+        ),
         const SizedBox(width: 12),
         Expanded(
           child: Text(
@@ -117,7 +128,7 @@ class _DenganBudget extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         ClipRRect(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(999),
           child: LinearProgressIndicator(
             value: (info.persen / 100).clamp(0.0, 1.0),
             minHeight: 10,
@@ -130,7 +141,9 @@ class _DenganBudget extends StatelessWidget {
           '${AppFormatters.formatRupiah(info.pengeluaran)} dari '
           '${AppFormatters.formatRupiah(info.budget!)} '
           '(${info.persen.floor()}%)',
-          style: theme.textTheme.bodyMedium,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontFeatures: AppTheme.tabularFigures,
+          ),
         ),
         const SizedBox(height: 2),
         Text(
@@ -139,7 +152,8 @@ class _DenganBudget extends StatelessWidget {
               : 'Melebihi ${AppFormatters.formatRupiah(-sisa)}',
           style: theme.textTheme.bodyMedium?.copyWith(
             color: warna,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
+            fontFeatures: AppTheme.tabularFigures,
           ),
         ),
         if (peringatan != null) ...[

@@ -1,3 +1,4 @@
+import 'package:kuliahku/core/theme/app_theme.dart';
 import 'package:kuliahku/core/utils/formatters.dart';
 import 'package:kuliahku/features/beranda/domain/beranda_logic.dart';
 import 'package:kuliahku/features/jadwal/domain/jadwal_semester_logic.dart';
@@ -95,128 +96,122 @@ class _KeuanganSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-    final masukColor =
-        isDark ? const Color(0xFF4ADE80) : const Color(0xFF15803D);
+    final masukColor = colorScheme.secondary;
     final keluarColor = colorScheme.error;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: const ValueKey('beranda_keuangan_card'),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 10, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return AppSurfaceCard(
+      onTap: onTap,
+      tapKey: const ValueKey('beranda_keuangan_card'),
+      padding: const EdgeInsets.fromLTRB(16, 14, 10, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(
-                      Icons.account_balance_wallet_outlined,
-                      size: 16,
-                      color: colorScheme.onPrimaryContainer,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Ringkasan Keuangan',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        Text(
-                          AppFormatters.formatBulanTahun(now),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    key: const ValueKey('beranda_toggle_hide_saldo'),
-                    tooltip:
-                        hideSaldo ? 'Tampilkan saldo' : 'Sembunyikan saldo',
-                    visualDensity: VisualDensity.compact,
-                    icon: Icon(
-                      hideSaldo
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
-                      size: 20,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                    onPressed: onToggleHideSaldo,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Saldo bulan ini',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.account_balance_wallet_outlined,
+                  size: 18,
+                  color: colorScheme.onPrimaryContainer,
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                formatRupiahBeranda(ringkasan.saldo, sembunyikan: hideSaldo),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: !hideSaldo && ringkasan.saldo < 0
-                      ? keluarColor
-                      : colorScheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: Row(
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: _ArusKasMini(
-                        label: 'Pemasukan',
-                        nilaiText: formatRupiahBeranda(
-                          ringkasan.pemasukan,
-                          sembunyikan: hideSaldo,
-                        ),
-                        warna: masukColor,
-                        ikon: Icons.arrow_downward_rounded,
+                    Text(
+                      'Ringkasan Keuangan',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _ArusKasMini(
-                        label: 'Pengeluaran',
-                        nilaiText: formatRupiahBeranda(
-                          ringkasan.pengeluaran,
-                          sembunyikan: hideSaldo,
-                        ),
-                        warna: keluarColor,
-                        ikon: Icons.arrow_upward_rounded,
+                    Text(
+                      AppFormatters.formatBulanTahun(now),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
                 ),
               ),
+              IconButton(
+                key: const ValueKey('beranda_toggle_hide_saldo'),
+                tooltip: hideSaldo ? 'Tampilkan saldo' : 'Sembunyikan saldo',
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  hideSaldo
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                  size: 20,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                onPressed: onToggleHideSaldo,
+              ),
             ],
           ),
-        ),
+          const SizedBox(height: 10),
+          Text(
+            'Saldo bulan ini',
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            formatRupiahBeranda(ringkasan.saldo, sembunyikan: hideSaldo),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.5,
+              fontFeatures: AppTheme.tabularFigures,
+              color: !hideSaldo && ringkasan.saldo < 0
+                  ? keluarColor
+                  : colorScheme.onSurface,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _ArusKasMini(
+                    label: 'Pemasukan',
+                    nilaiText: formatRupiahBeranda(
+                      ringkasan.pemasukan,
+                      sembunyikan: hideSaldo,
+                    ),
+                    warna: masukColor,
+                    ikon: Icons.arrow_downward_rounded,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _ArusKasMini(
+                    label: 'Pengeluaran',
+                    nilaiText: formatRupiahBeranda(
+                      ringkasan.pengeluaran,
+                      sembunyikan: hideSaldo,
+                    ),
+                    warna: keluarColor,
+                    ikon: Icons.arrow_upward_rounded,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -240,12 +235,16 @@ class _ArusKasMini extends StatelessWidget {
     final theme = Theme.of(context);
     return Row(
       children: [
-        CircleAvatar(
-          radius: 13,
-          backgroundColor: warna.withValues(alpha: 0.14),
+        Container(
+          width: 28,
+          height: 28,
+          decoration: BoxDecoration(
+            color: warna.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(10),
+          ),
           child: Icon(ikon, size: 15, color: warna),
         ),
-        const SizedBox(width: 7),
+        const SizedBox(width: 8),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -264,6 +263,7 @@ class _ArusKasMini extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.labelLarge?.copyWith(
                   fontWeight: FontWeight.w700,
+                  fontFeatures: AppTheme.tabularFigures,
                 ),
               ),
             ],
@@ -292,60 +292,56 @@ class _MiniJadwalCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: const ValueKey('beranda_mini_jadwal_card'),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(7),
-                decoration: BoxDecoration(
-                  color: colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  Icons.calendar_month_outlined,
-                  size: 18,
-                  color: colorScheme.onPrimaryContainer,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'Jadwal Hari Ini',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                '$jumlahKelasHariIni Kelas • $totalSks SKS',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Semester $activeSemester',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
+    return AppSurfaceCard(
+      onTap: onTap,
+      tapKey: const ValueKey('beranda_mini_jadwal_card'),
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: colorScheme.secondaryContainer,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              Icons.calendar_month_outlined,
+              size: 18,
+              color: colorScheme.onSecondaryContainer,
+            ),
           ),
-        ),
+          const SizedBox(height: 10),
+          Text(
+            'Jadwal Hari Ini',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            '$jumlahKelasHariIni Kelas • $totalSks SKS',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: colorScheme.onSurface,
+              fontFeatures: AppTheme.tabularFigures,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Semester $activeSemester',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -366,69 +362,66 @@ class _MiniTugasCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final adaTerlambat = ringkasanTugas.terlambat > 0;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: const ValueKey('beranda_mini_tugas_card'),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(7),
-                decoration: BoxDecoration(
-                  color: adaTerlambat
-                      ? colorScheme.errorContainer
-                      : colorScheme.secondaryContainer,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  Icons.assignment_outlined,
-                  size: 18,
-                  color: adaTerlambat
-                      ? colorScheme.onErrorContainer
-                      : colorScheme.onSecondaryContainer,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'Tugas Kuliah',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                '${ringkasanTugas.aktif} Tugas Aktif',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                adaTerlambat
-                    ? '${ringkasanTugas.terlambat} terlambat'
-                    : 'Semua tepat waktu',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: adaTerlambat
-                      ? colorScheme.error
-                      : colorScheme.onSurfaceVariant,
-                  fontWeight: adaTerlambat ? FontWeight.w700 : FontWeight.w500,
-                ),
-              ),
-            ],
+    return AppSurfaceCard(
+      onTap: onTap,
+      tapKey: const ValueKey('beranda_mini_tugas_card'),
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: adaTerlambat
+                  ? colorScheme.errorContainer
+                  : colorScheme.tertiaryContainer,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(
+              Icons.assignment_outlined,
+              size: 18,
+              color: adaTerlambat
+                  ? colorScheme.onErrorContainer
+                  : colorScheme.onTertiaryContainer,
+            ),
           ),
-        ),
+          const SizedBox(height: 10),
+          Text(
+            'Tugas Kuliah',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            '${ringkasanTugas.aktif} Tugas Aktif',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: colorScheme.onSurface,
+              fontFeatures: AppTheme.tabularFigures,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            adaTerlambat
+                ? '${ringkasanTugas.terlambat} terlambat'
+                : 'Semua tepat waktu',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: adaTerlambat
+                  ? colorScheme.error
+                  : colorScheme.onSurfaceVariant,
+              fontWeight: adaTerlambat ? FontWeight.w700 : FontWeight.w500,
+              fontFeatures: AppTheme.tabularFigures,
+            ),
+          ),
+        ],
       ),
     );
   }

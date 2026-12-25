@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kuliahku/core/constants/app_constants.dart';
+import 'package:kuliahku/core/theme/app_theme.dart';
 import 'package:kuliahku/core/theme/theme_provider.dart';
 import 'package:kuliahku/features/jadwal/application/jadwal_providers.dart';
 import 'package:kuliahku/features/jadwal/presentation/widgets/semester_picker_sheet.dart';
@@ -165,77 +166,88 @@ class ProfilScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           // 1. Kartu Identitas Mahasiswa
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 30,
+          AppSurfaceCard(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(2.5),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: colorScheme.primary.withValues(alpha: 0.35),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: CircleAvatar(
+                    radius: 29,
                     backgroundColor: avatarColor,
                     foregroundColor: avatarFg,
                     child: inisial.isNotEmpty
                         ? Text(
                             inisial,
                             style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w800,
                               color: avatarFg,
                             ),
                           )
-                        : Icon(Icons.person, size: 30, color: avatarFg),
+                        : Icon(Icons.person, size: 29, color: avatarFg),
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        displayName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        displaySubtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      if (profil.nim.isNotEmpty) ...[
+                        const SizedBox(height: 4),
                         Text(
-                          displayName,
+                          'NIM: ${profil.nim}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleMedium?.copyWith(
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colorScheme.primary,
                             fontWeight: FontWeight.w700,
+                            fontFeatures: AppTheme.tabularFigures,
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          displaySubtitle,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        if (profil.nim.isNotEmpty) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            'NIM: ${profil.nim}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: colorScheme.primary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
                       ],
-                    ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  FilledButton.tonal(
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                const SizedBox(width: 8),
+                FilledButton.tonal(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: colorScheme.primaryContainer,
+                    foregroundColor: colorScheme.onPrimaryContainer,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
                     ),
-                    onPressed: () => _openEditProfil(context, profil),
-                    child: const Text('Edit Profil'),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                ],
-              ),
+                  onPressed: () => _openEditProfil(context, profil),
+                  child: const Text('Edit Profil'),
+                ),
+              ],
             ),
           ),
 
@@ -243,17 +255,17 @@ class ProfilScreen extends ConsumerWidget {
           // 2. Ringkasan Akademik (Sinkron Modul Jadwal)
           const _SectionHeader(title: 'Ringkasan Akademik'),
           const SizedBox(height: 8),
-          Card(
-            clipBehavior: Clip.antiAlias,
+          AppSurfaceCard(
             child: ListTile(
               leading: Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(
                   color: colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
                   Icons.school_outlined,
+                  size: 20,
                   color: colorScheme.onPrimaryContainer,
                 ),
               ),
@@ -265,8 +277,12 @@ class ProfilScreen extends ConsumerWidget {
               ),
               subtitle: Text(
                 'Semester $activeSemester • ${ringkasanSemester.totalSks} SKS • ${ringkasanSemester.totalMatkul} Matkul',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                  fontFeatures: AppTheme.tabularFigures,
+                ),
               ),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => _openSemesterPicker(context, ref),
             ),
           ),
@@ -275,91 +291,112 @@ class ProfilScreen extends ConsumerWidget {
           // 3. Preferensi Aplikasi
           const _SectionHeader(title: 'Preferensi Aplikasi'),
           const SizedBox(height: 8),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Tema Tampilan',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+          AppSurfaceCard(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Tema Tampilan',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SegmentedButton<ThemeMode>(
+                  showSelectedIcon: false,
+                  segments: const [
+                    ButtonSegment<ThemeMode>(
+                      value: ThemeMode.system,
+                      label: Text(
+                        'Sistem',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  SegmentedButton<ThemeMode>(
-                    showSelectedIcon: false,
-                    segments: const [
-                      ButtonSegment<ThemeMode>(
-                        value: ThemeMode.system,
-                        label: Text(
-                          'Sistem',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                    ButtonSegment<ThemeMode>(
+                      value: ThemeMode.light,
+                      label: Text(
+                        'Terang',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      ButtonSegment<ThemeMode>(
-                        value: ThemeMode.light,
-                        label: Text(
-                          'Terang',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      ButtonSegment<ThemeMode>(
-                        value: ThemeMode.dark,
-                        label: Text(
-                          'Gelap',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                    selected: {themeMode},
-                    onSelectionChanged: (selection) {
-                      final picked = selection.first;
-                      ref
-                          .read(profilActionProvider.notifier)
-                          .setThemeMode(picked);
-                    },
-                  ),
-                  const SizedBox(height: 18),
-                  Text(
-                    'Pengingat Default Kelas Baru',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
                     ),
+                    ButtonSegment<ThemeMode>(
+                      value: ThemeMode.dark,
+                      label: Text(
+                        'Gelap',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                  selected: {themeMode},
+                  onSelectionChanged: (selection) {
+                    final picked = selection.first;
+                    ref
+                        .read(profilActionProvider.notifier)
+                        .setThemeMode(picked);
+                  },
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  'Pengingat Default Kelas Baru',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: AppConstants.opsiPengingatJadwal.map((menit) {
-                      final isSelected = defaultReminder == menit;
-                      final label = menit == null ? 'Mati' : '$menit menit';
-                      return ChoiceChip(
-                        label: Text(label),
-                        selected: isSelected,
-                        onSelected: (_) {
-                          ref
-                              .read(profilActionProvider.notifier)
-                              .setDefaultReminder(menit);
-                        },
-                      );
-                    }).toList(),
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: AppConstants.opsiPengingatJadwal.map((menit) {
+                    final isSelected = defaultReminder == menit;
+                    final label = menit == null ? 'Mati' : '$menit menit';
+                    return ChoiceChip(
+                      label: Text(label),
+                      selected: isSelected,
+                      selectedColor: colorScheme.primary,
+                      backgroundColor: colorScheme.surfaceContainer,
+                      side: BorderSide(
+                        color: isSelected
+                            ? colorScheme.primary
+                            : colorScheme.outlineVariant
+                                .withValues(alpha: 0.55),
+                      ),
+                      labelStyle: theme.textTheme.labelMedium?.copyWith(
+                        fontWeight:
+                            isSelected ? FontWeight.w700 : FontWeight.w600,
+                        color: isSelected
+                            ? colorScheme.onPrimary
+                            : colorScheme.onSurfaceVariant,
+                        fontFeatures: AppTheme.tabularFigures,
+                      ),
+                      onSelected: (_) {
+                        ref
+                            .read(profilActionProvider.notifier)
+                            .setDefaultReminder(menit);
+                      },
+                    );
+                  }).toList(),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 10),
-          Card(
-            clipBehavior: Clip.antiAlias,
+          AppSurfaceCard(
             child: ListTile(
-              leading: Icon(
-                Icons.notifications_active_outlined,
-                color: colorScheme.primary,
+              leading: Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: colorScheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.notifications_active_outlined,
+                  size: 20,
+                  color: colorScheme.onSecondaryContainer,
+                ),
               ),
               title: Text(
                 'Tes Notifikasi',
@@ -370,7 +407,11 @@ class ProfilScreen extends ConsumerWidget {
               subtitle: const Text(
                 'Kirim notifikasi percobaan untuk memastikan pengingat aktif',
               ),
-              trailing: const Icon(Icons.send_outlined, size: 20),
+              trailing: Icon(
+                Icons.send_outlined,
+                size: 20,
+                color: colorScheme.primary,
+              ),
               onTap: () => _kirimTesNotifikasi(context, ref),
             ),
           ),
@@ -379,14 +420,21 @@ class ProfilScreen extends ConsumerWidget {
           // 4. Privasi & Tentang Aplikasi
           const _SectionHeader(title: 'Privasi & Tentang Aplikasi'),
           const SizedBox(height: 8),
-          Card(
-            clipBehavior: Clip.antiAlias,
+          AppSurfaceCard(
             child: Column(
               children: [
                 ListTile(
-                  leading: Icon(
-                    Icons.privacy_tip_outlined,
-                    color: colorScheme.primary,
+                  leading: Container(
+                    padding: const EdgeInsets.all(9),
+                    decoration: BoxDecoration(
+                      color: colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.privacy_tip_outlined,
+                      size: 20,
+                      color: colorScheme.onPrimaryContainer,
+                    ),
                   ),
                   title: Text(
                     'Privasi Data (100% Offline)',
@@ -397,14 +445,22 @@ class ProfilScreen extends ConsumerWidget {
                   subtitle: const Text(
                     'Data tersimpan lokal di perangkat tanpa akun atau server',
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => _showPrivacyDialog(context),
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: Icon(
-                    Icons.info_outline,
-                    color: colorScheme.onSurfaceVariant,
+                  leading: Container(
+                    padding: const EdgeInsets.all(9),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerHigh,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.info_outline,
+                      size: 20,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   title: Text(
                     'Tentang ${AppConstants.appName}',
@@ -418,9 +474,17 @@ class ProfilScreen extends ConsumerWidget {
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: Icon(
-                    Icons.description_outlined,
-                    color: colorScheme.onSurfaceVariant,
+                  leading: Container(
+                    padding: const EdgeInsets.all(9),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerHigh,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.description_outlined,
+                      size: 20,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   title: Text(
                     'Lisensi Open-Source',
@@ -428,7 +492,7 @@ class ProfilScreen extends ConsumerWidget {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () {
                     showLicensePage(
                       context: context,

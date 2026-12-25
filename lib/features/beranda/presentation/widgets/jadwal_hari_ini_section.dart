@@ -1,4 +1,5 @@
 import 'package:kuliahku/core/database/app_database.dart';
+import 'package:kuliahku/core/theme/app_theme.dart';
 import 'package:kuliahku/features/beranda/domain/beranda_logic.dart';
 import 'package:kuliahku/features/jadwal/application/jadwal_logic.dart';
 import 'package:material_ui/material_ui.dart';
@@ -53,27 +54,25 @@ class JadwalHariIniSection extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         if (previewItems.isEmpty)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.event_available_outlined,
-                    size: 20,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Tidak ada jadwal kuliah hari ini.',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+          AppSurfaceCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.event_available_outlined,
+                  size: 20,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Tidak ada jadwal kuliah hari ini.',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           )
         else ...[
@@ -106,6 +105,7 @@ class JadwalHariIniSection extends StatelessWidget {
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: colorScheme.primary,
                       fontWeight: FontWeight.w700,
+                      fontFeatures: AppTheme.tabularFigures,
                     ),
                   ),
                 ),
@@ -143,80 +143,76 @@ class _JadwalPreviewCard extends StatelessWidget {
         ),
       StatusKelasHariIni.akanDatang => (
           label: 'Akan datang',
-          bg: colorScheme.secondaryContainer,
-          fg: colorScheme.onSecondaryContainer,
+          bg: colorScheme.primaryContainer,
+          fg: colorScheme.onPrimaryContainer,
         ),
       StatusKelasHariIni.selesai => (
           label: 'Selesai',
-          bg: colorScheme.surfaceContainerHighest,
+          bg: colorScheme.surfaceContainerHigh,
           fg: colorScheme.onSurfaceVariant,
         ),
     };
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-          child: Row(
-            children: [
-              Container(
-                width: 4,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: Color(matkul.warna),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
-              const SizedBox(width: 11),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      matkul.nama,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: status == StatusKelasHariIni.selesai
-                            ? colorScheme.onSurfaceVariant
-                            : colorScheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      ruangan != null
-                          ? '${matkul.jamMulai} – ${matkul.jamSelesai} • $ruangan'
-                          : '${matkul.jamMulai} – ${matkul.jamSelesai}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: badge.bg,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  badge.label,
-                  style: theme.textTheme.labelSmall?.copyWith(
+    return AppSurfaceCard(
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        children: [
+          Container(
+            width: 4,
+            height: 38,
+            decoration: BoxDecoration(
+              color: Color(matkul.warna),
+              borderRadius: BorderRadius.circular(99),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  matkul.nama,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: badge.fg,
+                    color: status == StatusKelasHariIni.selesai
+                        ? colorScheme.onSurfaceVariant
+                        : colorScheme.onSurface,
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 2),
+                Text(
+                  ruangan != null
+                      ? '${matkul.jamMulai} – ${matkul.jamSelesai} • $ruangan'
+                      : '${matkul.jamMulai} – ${matkul.jamSelesai}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                    fontFeatures: AppTheme.tabularFigures,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+            decoration: BoxDecoration(
+              color: badge.bg,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              badge.label,
+              style: theme.textTheme.labelSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: badge.fg,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

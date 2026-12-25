@@ -12,7 +12,7 @@ void main() {
     await initializeDateFormatting('id_ID', null);
   });
 
-  testWidgets('Navigasi 5 tab utama (layar 360dp bebas overflow) dan rute /pengaturan berjalan',
+  testWidgets('Navigasi 5 tab utama (layar 360dp bebas overflow) dan pintasan Avatar Beranda ke Profil',
       (WidgetTester tester) async {
     tester.view.physicalSize = const Size(360, 720);
     tester.view.devicePixelRatio = 1.0;
@@ -35,6 +35,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Ringkasan Keuangan'), findsOneWidget);
+    expect(find.byTooltip('Pengaturan'), findsNothing);
 
     await tester.tap(find.text('Tugas'));
     await tester.pumpAndSettle();
@@ -54,9 +55,9 @@ void main() {
 
     await tester.tap(find.text('Beranda'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Pengaturan'));
+    await tester.tap(find.byKey(const ValueKey('beranda_avatar_button')));
     await tester.pumpAndSettle();
-    expect(find.text('Pengaturan Aplikasi'), findsOneWidget);
+    expect(find.text('Ringkasan Akademik'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 1));

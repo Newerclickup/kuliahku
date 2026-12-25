@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kuliahku/core/database/app_database.dart';
+import 'package:kuliahku/core/theme/app_theme.dart';
 import 'package:kuliahku/features/jadwal/application/jadwal_logic.dart';
 import 'package:kuliahku/features/jadwal/application/jadwal_providers.dart';
 import 'package:kuliahku/features/jadwal/domain/jadwal_polish_logic.dart';
@@ -410,6 +411,7 @@ class _JadwalScreenState extends ConsumerState<JadwalScreen> {
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.w600,
+                    fontFeatures: AppTheme.tabularFigures,
                   ),
                 ),
               ),
@@ -554,6 +556,7 @@ class _JadwalScreenState extends ConsumerState<JadwalScreen> {
                       style: theme.textTheme.labelMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                         color: colorScheme.onSecondaryContainer,
+                        fontFeatures: AppTheme.tabularFigures,
                       ),
                     ),
                   ),
@@ -748,9 +751,11 @@ class _DaySelectorBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final selectedBg = isDark ? const Color(0xFF0D9488) : colorScheme.primary;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 4),
       child: Row(
         children: List.generate(7, (index) {
           final hari = index + 1;
@@ -760,9 +765,9 @@ class _DaySelectorBar extends StatelessWidget {
 
           return Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 2.5),
               child: InkWell(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(14),
                 onTap: () => onSelectHari(hari),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
@@ -771,15 +776,32 @@ class _DaySelectorBar extends StatelessWidget {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: isSelected
-                        ? colorScheme.primary
-                        : colorScheme.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: isSelected
-                          ? colorScheme.primary
-                          : colorScheme.outlineVariant,
-                    ),
+                    color: isSelected ? selectedBg : colorScheme.surface,
+                    borderRadius: BorderRadius.circular(14),
+                    border: isSelected
+                        ? null
+                        : Border.all(
+                            color: colorScheme.outlineVariant
+                                .withValues(alpha: 0.4),
+                          ),
+                    boxShadow: isSelected
+                        ? [
+                            BoxShadow(
+                              color: selectedBg.withValues(alpha: 0.28),
+                              blurRadius: 10,
+                              offset: const Offset(0, 3),
+                            ),
+                          ]
+                        : (isDark
+                            ? const []
+                            : [
+                                BoxShadow(
+                                  color: const Color(0xFF0F172A)
+                                      .withValues(alpha: 0.04),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ]),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -792,7 +814,7 @@ class _DaySelectorBar extends StatelessWidget {
                         style: theme.textTheme.labelSmall?.copyWith(
                           fontWeight: FontWeight.w600,
                           color: isSelected
-                              ? colorScheme.onPrimary
+                              ? Colors.white.withValues(alpha: 0.9)
                               : colorScheme.onSurfaceVariant,
                         ),
                       ),
@@ -802,9 +824,10 @@ class _DaySelectorBar extends StatelessWidget {
                         maxLines: 1,
                         softWrap: false,
                         style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
+                          fontFeatures: AppTheme.tabularFigures,
                           color: isSelected
-                              ? colorScheme.onPrimary
+                              ? Colors.white
                               : colorScheme.onSurface,
                         ),
                       ),
@@ -820,9 +843,11 @@ class _DaySelectorBar extends StatelessWidget {
                                   dotColors.length,
                                   (dotIdx) {
                                     final argb = dotColors[dotIdx];
-                                    final dotColor = argb == 0
-                                        ? colorScheme.primary
-                                        : Color(argb);
+                                    final dotColor = isSelected
+                                        ? Colors.white
+                                        : (argb == 0
+                                            ? colorScheme.primary
+                                            : Color(argb));
                                     return Container(
                                       key: ValueKey('day_dot_${hari}_$dotIdx'),
                                       width: 5.5,
@@ -833,12 +858,6 @@ class _DaySelectorBar extends StatelessWidget {
                                       decoration: BoxDecoration(
                                         color: dotColor,
                                         shape: BoxShape.circle,
-                                        border: isSelected
-                                            ? Border.all(
-                                                color: colorScheme.onPrimary,
-                                                width: 1,
-                                              )
-                                            : null,
                                       ),
                                     );
                                   },
