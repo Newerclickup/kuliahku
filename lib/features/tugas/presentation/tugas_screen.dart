@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kuliahku/core/database/app_database.dart';
+import 'package:kuliahku/core/theme/app_theme.dart';
 import 'package:kuliahku/features/jadwal/application/jadwal_providers.dart';
 import 'package:kuliahku/features/jadwal/presentation/widgets/semester_picker_sheet.dart';
 import 'package:kuliahku/features/tugas/application/tugas_providers.dart';
@@ -496,8 +497,6 @@ class _RingkasanBar extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final hasTerlambat = ringkasan.terlambat > 0;
     final isDark = theme.brightness == Brightness.dark;
-    final selesaiAccent =
-        isDark ? const Color(0xFF4ADE80) : const Color(0xFF15803D);
 
     return Row(
       children: [
@@ -506,9 +505,10 @@ class _RingkasanBar extends StatelessWidget {
             key: const ValueKey('summary_aktif'),
             label: 'Aktif',
             count: ringkasan.aktif,
-            bg: colorScheme.primaryContainer.withValues(alpha: 0.65),
+            bg: colorScheme.primaryContainer.withValues(
+              alpha: isDark ? 0.55 : 0.72,
+            ),
             fg: colorScheme.onPrimaryContainer,
-            borderColor: colorScheme.primary.withValues(alpha: 0.25),
           ),
         ),
         const SizedBox(width: 8),
@@ -519,13 +519,10 @@ class _RingkasanBar extends StatelessWidget {
             count: ringkasan.terlambat,
             bg: hasTerlambat
                 ? colorScheme.errorContainer
-                : colorScheme.surfaceContainerLow,
+                : colorScheme.surfaceContainerHigh,
             fg: hasTerlambat
                 ? colorScheme.onErrorContainer
                 : colorScheme.onSurfaceVariant,
-            borderColor: hasTerlambat
-                ? colorScheme.error.withValues(alpha: 0.5)
-                : colorScheme.outlineVariant,
           ),
         ),
         const SizedBox(width: 8),
@@ -534,12 +531,10 @@ class _RingkasanBar extends StatelessWidget {
             key: const ValueKey('summary_selesai'),
             label: 'Selesai',
             count: ringkasan.selesai,
-            bg: Color.alphaBlend(
-              selesaiAccent.withValues(alpha: isDark ? 0.18 : 0.11),
-              colorScheme.surface,
+            bg: colorScheme.secondaryContainer.withValues(
+              alpha: isDark ? 0.55 : 0.78,
             ),
-            fg: selesaiAccent,
-            borderColor: selesaiAccent.withValues(alpha: 0.35),
+            fg: colorScheme.onSecondaryContainer,
           ),
         ),
       ],
@@ -554,24 +549,21 @@ class _SummaryPill extends StatelessWidget {
     required this.count,
     required this.bg,
     required this.fg,
-    required this.borderColor,
   });
 
   final String label;
   final int count;
   final Color bg;
   final Color fg;
-  final Color borderColor;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: borderColor),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -580,10 +572,12 @@ class _SummaryPill extends StatelessWidget {
             '$count',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleLarge?.copyWith(
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontSize: 19,
               fontWeight: FontWeight.w800,
               color: fg,
-              height: 1.1,
+              height: 1.05,
+              fontFeatures: AppTheme.tabularFigures,
             ),
           ),
           const SizedBox(height: 2),
@@ -593,7 +587,7 @@ class _SummaryPill extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.labelSmall?.copyWith(
               fontWeight: FontWeight.w600,
-              color: fg,
+              color: fg.withValues(alpha: 0.9),
             ),
           ),
         ],
@@ -613,25 +607,59 @@ class _StatusFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    Widget buildChip({
+      required Key key,
+      required String label,
+      required bool selected,
+      required VoidCallback onTap,
+    }) {
+      return ChoiceChip(
+        key: key,
+        label: Text(label),
+        selected: selected,
+        showCheckmark: false,
+        selectedColor: colorScheme.primary,
+        backgroundColor: colorScheme.surface,
+        side: BorderSide(
+          color: selected
+              ? colorScheme.primary
+              : colorScheme.outlineVariant.withValues(alpha: 0.55),
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(999),
+        ),
+        labelStyle: theme.textTheme.labelMedium?.copyWith(
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+          color: selected
+              ? colorScheme.onPrimary
+              : colorScheme.onSurfaceVariant,
+        ),
+        onSelected: (_) => onTap(),
+      );
+    }
+
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          ChoiceChip(
+          buildChip(
             key: const ValueKey('status_filter_semua'),
-            label: const Text('Semua'),
+            label: 'Semua',
             selected: selectedStatus == null,
-            onSelected: (_) => onSelected(null),
+            onTap: () => onSelected(null),
           ),
           const SizedBox(width: 8),
           ...StatusTugas.values.map(
             (status) => Padding(
               padding: const EdgeInsets.only(right: 8),
-              child: ChoiceChip(
+              child: buildChip(
                 key: ValueKey('status_filter_${status.dbValue}'),
-                label: Text(status.label),
+                label: status.label,
                 selected: selectedStatus == status,
-                onSelected: (_) => onSelected(status),
+                onTap: () => onSelected(status),
               ),
             ),
           ),

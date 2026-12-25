@@ -167,14 +167,13 @@ class BerandaScreen extends ConsumerWidget {
           key: const ValueKey('beranda_scroll_view'),
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
           children: [
-            // 1. Header Sapaan Personal + Pemilih Semester + Pengaturan + Avatar Profil
+            // 1. Header Sapaan Personal + Pemilih Semester + Avatar Profil
             BerandaHeader(
               profil: dashboard.profil,
               now: dashboard.now,
               activeSemester: dashboard.activeSemester,
               onTapSemester: () => _openSemesterPicker(context, ref),
               onTapProfil: () => _pindahTab(context, BerandaTabTarget.profil),
-              onTapPengaturan: () => GoRouter.maybeOf(context)?.push('/pengaturan'),
             ),
             const SizedBox(height: 16),
 

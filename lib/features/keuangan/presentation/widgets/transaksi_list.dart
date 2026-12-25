@@ -1,5 +1,6 @@
 import 'package:kuliahku/core/constants/app_constants.dart';
 import 'package:kuliahku/core/database/app_database.dart';
+import 'package:kuliahku/core/theme/app_theme.dart';
 import 'package:kuliahku/core/utils/formatters.dart';
 import 'package:kuliahku/features/keuangan/domain/keuangan_logic.dart';
 import 'package:kuliahku/features/keuangan/presentation/widgets/keuangan_warna.dart';
@@ -23,37 +24,39 @@ class TransaksiList extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final hari in kelompok) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 12, 4, 6),
-            child: Text(
-              AppFormatters.formatTanggalLengkap(hari.tanggal),
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w700,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final hari in kelompok) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 14, 4, 6),
+              child: Text(
+                AppFormatters.formatTanggalLengkap(hari.tanggal),
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
-          ),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                for (var i = 0; i < hari.transaksi.length; i++) ...[
-                  if (i > 0) const Divider(height: 1),
-                  _TransaksiItem(
-                    data: hari.transaksi[i],
-                    onTap: () => onTap(hari.transaksi[i]),
-                    onHapus: () => onHapus(hari.transaksi[i]),
-                  ),
+            AppSurfaceCard(
+              child: Column(
+                children: [
+                  for (var i = 0; i < hari.transaksi.length; i++) ...[
+                    if (i > 0) const Divider(height: 1),
+                    _TransaksiItem(
+                      data: hari.transaksi[i],
+                      onTap: () => onTap(hari.transaksi[i]),
+                      onHapus: () => onHapus(hari.transaksi[i]),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
@@ -94,15 +97,25 @@ class _TransaksiItem extends StatelessWidget {
       ),
       child: ListTile(
         onTap: onTap,
-        leading: CircleAvatar(
-          backgroundColor: warna.withValues(alpha: 0.15),
+        leading: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: warna.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(12),
+          ),
           child: Icon(
-            isMasuk ? Icons.arrow_downward : Icons.arrow_upward,
+            isMasuk ? Icons.arrow_downward_rounded : Icons.arrow_upward_rounded,
             size: 20,
             color: warna,
           ),
         ),
-        title: Text(data.kategori),
+        title: Text(
+          data.kategori,
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         subtitle: (catatan == null || catatan.isEmpty)
             ? null
             : Text(catatan, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -111,6 +124,7 @@ class _TransaksiItem extends StatelessWidget {
           style: theme.textTheme.titleSmall?.copyWith(
             color: warna,
             fontWeight: FontWeight.w700,
+            fontFeatures: AppTheme.tabularFigures,
           ),
         ),
       ),

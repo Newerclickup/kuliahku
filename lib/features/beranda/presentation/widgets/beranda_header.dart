@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Header personal di puncak halaman Beranda:
 /// sapaan dinamis, tanggal lokal `id_ID`, pemilih Semester aktif,
-/// tombol Pengaturan, dan Avatar Inisial menuju tab Profil.
+/// dan Avatar Inisial menuju tab Profil.
 class BerandaHeader extends StatelessWidget {
   const BerandaHeader({
     super.key,
@@ -14,7 +14,6 @@ class BerandaHeader extends StatelessWidget {
     required this.activeSemester,
     required this.onTapSemester,
     required this.onTapProfil,
-    required this.onTapPengaturan,
   });
 
   final ProfilMahasiswa profil;
@@ -22,7 +21,6 @@ class BerandaHeader extends StatelessWidget {
   final int activeSemester;
   final VoidCallback onTapSemester;
   final VoidCallback onTapProfil;
-  final VoidCallback onTapPengaturan;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +53,7 @@ class BerandaHeader extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w800,
+                      letterSpacing: -0.4,
                       color: colorScheme.onSurface,
                     ),
                   ),
@@ -71,36 +70,36 @@ class BerandaHeader extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            IconButton(
-              tooltip: 'Pengaturan',
-              visualDensity: VisualDensity.compact,
-              icon: Icon(
-                Icons.settings_outlined,
-                color: colorScheme.onSurfaceVariant,
-              ),
-              onPressed: onTapPengaturan,
-            ),
-            const SizedBox(width: 2),
+            const SizedBox(width: 12),
             Tooltip(
               message: 'Buka Profil',
               child: InkWell(
                 key: const ValueKey('beranda_avatar_button'),
                 customBorder: const CircleBorder(),
                 onTap: onTapProfil,
-                child: CircleAvatar(
-                  radius: 20,
-                  backgroundColor: avatarColor,
-                  foregroundColor: avatarFg,
-                  child: inisial.isNotEmpty
-                      ? Text(
-                          inisial,
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: avatarFg,
-                          ),
-                        )
-                      : Icon(Icons.person, size: 20, color: avatarFg),
+                child: Container(
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: colorScheme.primary.withValues(alpha: 0.35),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: CircleAvatar(
+                    radius: 20,
+                    backgroundColor: avatarColor,
+                    foregroundColor: avatarFg,
+                    child: inisial.isNotEmpty
+                        ? Text(
+                            inisial,
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: avatarFg,
+                            ),
+                          )
+                        : Icon(Icons.person, size: 20, color: avatarFg),
+                  ),
                 ),
               ),
             ),
@@ -109,13 +108,13 @@ class BerandaHeader extends StatelessWidget {
         const SizedBox(height: 10),
         InkWell(
           key: const ValueKey('beranda_semester_chip'),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(999),
           onTap: onTapSemester,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
             decoration: BoxDecoration(
               color: colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(999),
             ),
             child: Text(
               'Semester $activeSemester ▾',
